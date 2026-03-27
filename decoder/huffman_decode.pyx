@@ -162,9 +162,9 @@ def decode_ac_tuple(bitstream: BitArray, huffman_table: Dict[int, str], pos: int
 
 def deinterleave(
     huffman_bitstream: BitArray,
-    num_mcus: int
-) -> Tuple[List[BitArray], List[BitArray], List[BitArray], List[BitArray], List[BitArray], List[BitArray]]:
-    """Deinterleave bitstream into separate DC and AC bitstreams for each MCU."""
+    num_mcus: int,
+    huff_tables: Dict = None
+):
     encoded_dc_y = []
     encoded_dc_cb = []
     encoded_dc_cr = []
@@ -177,42 +177,52 @@ def deinterleave(
     cdef int start_pos = 0
     cdef tuple ac_tuple
 
+    if huff_tables is None:
+        dc_y_rev = _DC_Y_REV
+        ac_y_rev = _AC_Y_REV
+        dc_c_rev = _DC_CBCR_REV
+        ac_c_rev = _AC_CBCR_REV
+    else:
+        dc_y_rev = {v: k for k, v in huff_tables["DC_Y"].items()}
+        ac_y_rev = {v: k for k, v in huff_tables["AC_Y"].items()}
+        dc_c_rev = {v: k for k, v in huff_tables["DC_CbCr"].items()}
+        ac_c_rev = {v: k for k, v in huff_tables["AC_CbCr"].items()}
+
     for mcu_idx in range(num_mcus):
         start_pos = pos
-        dc_value, pos = _decode_dc_value(huffman_bitstream, _DC_Y_REV, pos)
+        dc_value, pos = _decode_dc_value(huffman_bitstream, dc_y_rev, pos)
         encoded_dc_y.append(huffman_bitstream[start_pos:pos])
 
         start_pos = pos
         while True:
-            ac_tuple, pos = _decode_ac_tuple(huffman_bitstream, _AC_Y_REV, pos)
+            ac_tuple, pos = _decode_ac_tuple(huffman_bitstream, ac_y_rev, pos)
             if ac_tuple == (0, 0):
                 break
         encoded_ac_y.append(huffman_bitstream[start_pos:pos])
 
         start_pos = pos
-        dc_value, pos = _decode_dc_value(huffman_bitstream, _DC_CBCR_REV, pos)
+        dc_value, pos = _decode_dc_value(huffman_bitstream, dc_c_rev, pos)
         encoded_dc_cb.append(huffman_bitstream[start_pos:pos])
 
         start_pos = pos
         while True:
-            ac_tuple, pos = _decode_ac_tuple(huffman_bitstream, _AC_CBCR_REV, pos)
+            ac_tuple, pos = _decode_ac_tuple(huffman_bitstream, ac_c_rev, pos)
             if ac_tuple == (0, 0):
                 break
         encoded_ac_cb.append(huffman_bitstream[start_pos:pos])
 
         start_pos = pos
-        dc_value, pos = _decode_dc_value(huffman_bitstream, _DC_CBCR_REV, pos)
+        dc_value, pos = _decode_dc_value(huffman_bitstream, dc_c_rev, pos)
         encoded_dc_cr.append(huffman_bitstream[start_pos:pos])
 
         start_pos = pos
         while True:
-            ac_tuple, pos = _decode_ac_tuple(huffman_bitstream, _AC_CBCR_REV, pos)
+            ac_tuple, pos = _decode_ac_tuple(huffman_bitstream, ac_c_rev, pos)
             if ac_tuple == (0, 0):
                 break
         encoded_ac_cr.append(huffman_bitstream[start_pos:pos])
 
     return encoded_dc_y, encoded_dc_cb, encoded_dc_cr, encoded_ac_y, encoded_ac_cb, encoded_ac_cr
-
 
 def huffman_decode_dc(
     encoded_dc_list: List[BitArray],

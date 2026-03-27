@@ -139,3 +139,41 @@ class EncodingResult:
     huffman_bitstream: Optional[object] = None  # BitArray
     jpeg_bitstream: Optional[bytes] = None
     output_file: Optional[str] = None
+
+    # Optional: per-block transform mode map for Y (Hb, Wb), uint8
+    # 0=DCT, 1=HORIZONTAL(scc), 2=VERTICAL(sccall)
+    mode_map: Optional[np.ndarray] = None
+
+    # Optional: per-block predictor mode map for Y (Hb, Wb), uint8
+    # 0=DC predictor, 1=Horizontal predictor, 2=Vertical predictor
+    predict_mode_map: Optional[np.ndarray] = None
+
+    # Optional: per-block hvdc_tau override mask for Y (Hb, Wb), uint8 in {0,1}
+    # 0=use decoder-reproducible base_mode, 1=use deterministic fallback_mode
+    predict_override_map: Optional[np.ndarray] = None
+
+    # Optional: predictor APP15 side-info kind: "mode" or "keep_mask"
+    predict_sideinfo_kind: Optional[str] = None
+
+    # Optional: final predictor mode maps saved for encoder/decoder consistency checks.
+    base_mode_map_enc: Optional[np.ndarray] = None
+    base_mode_map_dec: Optional[np.ndarray] = None
+    final_mode_map_enc: Optional[np.ndarray] = None
+    final_mode_map_dec: Optional[np.ndarray] = None
+    final_mode_mismatch_rate: Optional[float] = None
+    keep_ratio: Optional[float] = None
+    fallback_ratio: Optional[float] = None
+
+    # Optional: sampled predictor-path debug statistics for symmetry checks.
+    predict_debug_stats_enc: Optional[dict] = None
+    predict_debug_stats_dec: Optional[dict] = None
+
+    # Optional: hvn transform experiment statistics (A/B/C directional dispatch).
+    hvn_transform_stats_enc: Optional[dict] = None
+    hvn_transform_stats_dec: Optional[dict] = None
+
+    # Optional: APP15 side information payload bits for predict_mode_map
+    pred_sideinfo_bits: Optional[int] = None
+
+    # Optional: where predictive residual is applied, e.g. "quant-domain" or "pixel-domain"
+    predict_stage: Optional[str] = None

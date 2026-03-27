@@ -18,3 +18,4 @@ def partition(channel: np.ndarray) -> np.ndarray:
         .astype(np.int16)
     )
     return blocks
+

@@ -7,7 +7,8 @@ __pycache__/
 
 # C extensions
 *.so
-
+SCID-Compress900/
+outputs/
 # Distribution / packaging
 .Python
 build/
@@ -142,8 +143,6 @@ cython_debug/
 # Project-specific (JPEG Encoder/Decoder)
 .vscode
 .idea/
-rec.png
-out.jpg
 *.prof
 profile.prof
 
@@ -165,11 +164,13 @@ libdct8x8.*
 *.obj
 
 # Project Specific Output
-out.jpg
-rec.png
 profile.prof
 
 test-img/*
 !test-img/monkey.tiff
 
 requirements.txt
+outputs/
+SCID-Compress900/
+SCID-Compress900.zip
+*.zip

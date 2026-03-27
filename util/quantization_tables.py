@@ -25,6 +25,8 @@ quantization_table_chrom = np.array([[17, 18, 24, 47, 99, 99, 99, 99],
                                      [99, 99, 99, 99, 99, 99, 99, 99]])
 
 
+
+
 # --- Quantization table for experiments ---
 
 # val = 200
